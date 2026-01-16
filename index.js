@@ -4,7 +4,7 @@ const twilio = require("twilio");
 const app = express();
 app.use(express.urlencoded({ extended: false }));
 
-// Health check (important)
+// Health check
 app.get("/", (req, res) => {
   res.send("Bob is alive");
 });
@@ -12,7 +12,6 @@ app.get("/", (req, res) => {
 // Voice webhook
 app.post("/voice", (req, res) => {
   console.log("Incoming call from:", req.body.From);
-
   res.type("text/xml");
   res.send("<Response></Response>");
 });
@@ -24,8 +23,12 @@ app.post("/sms", (req, res) => {
 
   console.log("SMS from", from, ":", message);
 
+  // Send reply
+  const twiml = new twilio.twiml.MessagingResponse();
+  twiml.message("Hi! Thanks for contacting us. We'll get back to you soon.");
+
   res.type("text/xml");
-  res.send("<Response></Response>");
+  res.send(twiml.toString());
 });
 
 const PORT = process.env.PORT || 3000;
